@@ -63,7 +63,7 @@ $$
 The first row represents the least significant binary digit, the second row represents the next digit, and so on. Thus, the syndrome bits are interpreted in the same order:
 
 $$
-s = \text{Original\_H} \, y^T \pmod 2
+s = \texttt{Original\_H} \, y^T \pmod 2
 $$
 
 If the syndrome bits are \(s_0, s_1, \ldots, s_{r-1}\), the corresponding integer is:
@@ -97,7 +97,7 @@ For this reason, `make_G()` reverses the column swaps when constructing the fina
 The resulting matrices satisfy:
 
 $$
-G \, \text{Original\_H}^T = 0
+G \, \texttt{Original\_H}^T = 0
 $$
 
 The matrix multiplication and all binary arithmetic are performed modulo 2 (over \(GF(2)\)).
@@ -106,25 +106,25 @@ The matrix multiplication and all binary arithmetic are performed modulo 2 (over
 
 ## Binary Symmetric Channel
 
-The BSC independently flips each bit with probability \(p\):
+The BSC independently flips each bit with probability `p`:
 
-- `0` changes to `1` with probability \(p\).
-- `1` changes to `0` with probability \(p\).
-- Either bit remains unchanged with probability \(1-p\).
+- `0` changes to `1` with probability `p`.
+- `1` changes to `0` with probability `p`.
+- Either bit remains unchanged with probability `1-p`.
 
-Thus, \(p\) is the crossover probability, not the probability of a particular direction of change.
+Thus, `p` is the crossover probability, not the probability of a particular direction of change.
 
 ## Syndrome decoding
 
-For a received codeword \(y\), the syndrome is:
+For a received codeword `y`, the syndrome is:
 
-\[
-s=Original\_H\,y^T\pmod 2
-\]
+$$
+s = \texttt{Original\_H} \, y^T \pmod 2
+$$
 
 - A zero syndrome indicates that the received vector satisfies the parity checks.
 - A nonzero syndrome is interpreted as a binary integer.
-- Because the columns of `Original_H` are ordered as the binary representations of \(1,\ldots,2^r-1\), the integer gives the one-based error position.
+- Because the columns of `Original_H` are ordered as the binary representations of \(1, \ldots, 2^r-1\), the integer gives the one-based error position.
 - The decoder flips the bit at that position.
 
 A Hamming code corrects every single-bit error. If two or more bits are changed in one codeword, the syndrome may point to a different single-bit position, causing a miscorrection. The decoder is not designed to reliably correct multiple-bit errors.
@@ -135,53 +135,53 @@ After correction, `place_of_I` is used to extract the original information bits 
 
 The capacity of a BSC is:
 
-\[
-C(p)=1-H_2(p)
-\]
+$$
+C(p) = 1 - H_2(p)
+$$
 
 where the binary entropy function is:
 
-\[
-H_2(p)=-p\log_2(p)-(1-p)\log_2(1-p)
-\]
+$$
+H_2(p) = -p\log_2(p) - (1-p)\log_2(1-p)
+$$
 
 Equivalently:
 
-\[
-C(p)=1+p\log_2(p)+(1-p)\log_2(1-p)
-\]
+$$
+C(p) = 1 + p\log_2(p) + (1-p)\log_2(1-p)
+$$
 
-The program numerically finds the value \(p^*\) in the interval \(0<p^*<0.5\) for which:
+The program numerically finds the value \(p^*\) in the interval \(0 < p^* < 0.5\) for which:
 
-\[
-C(p^*)=R
-\]
+$$
+C(p^*) = R
+$$
 
-Here, \(R=k/n\) is the Hamming code rate. The plot uses the horizontal variable:
+Here, \(R = k/n\) is the Hamming code rate. The plot uses the horizontal variable:
 
-\[
-x=\frac{1-p}{p}
-\]
+$$
+x = \frac{1-p}{p}
+$$
 
 and marks the corresponding threshold:
 
-\[
-x^*=\frac{1-p^*}{p^*}
-\]
+$$
+x^* = \frac{1-p^*}{p^*}
+$$
 
 The threshold is a theoretical capacity reference. It does not guarantee that this particular finite-length Hamming code achieves a low error rate at or below \(p^*\). Shannon's channel-coding theorem concerns suitable code families and sufficiently large block lengths; this simulation measures the performance of the specific Hamming code used here.
 
-At the endpoints \(p=0\) and \(p=1\), the BSC capacity is 1: when \(p=1\), every bit is flipped, but the transformation is deterministic and can be reversed.
+At the endpoints `p = 0` and `p = 1`, the BSC capacity is 1: when `p = 1`, every bit is flipped, but the transformation is deterministic and can be reversed.
 
 ## Error-rate calculation
 
 The program compares the recovered information bits with the original padded Huffman bitstream:
 
-\[
-P_{\mathrm{error}}=
+$$
+P_{\text{error}} =
 \frac{\text{Number of incorrect recovered information bits}}
 {\text{Number of original information bits}}
-\]
+$$
 
 This is a bit error rate after Hamming decoding. The current program does not Huffman-decode the recovered bitstream, so it does not calculate a source-symbol error rate.
 
@@ -196,68 +196,3 @@ Install the dependencies:
 
 ```bash
 python -m pip install numpy scipy matplotlib
-```
-
-## Running the program
-
-Run:
-
-```bash
-python huffman_hamming_bsc.py
-```
-
-The program first executes its tests, then asks for:
-
-1. The number of channel probabilities (experiments) to evaluate.
-2. The number of parity-check bits `r`.
-3. The number of source symbols in the generated message.
-
-It then prints the error-rate results and displays the plot.
-
-## Running the tests separately
-
-The test function verifies:
-
-- The binary-number column ordering of `Original_H`.
-- The dimensions of `H`, `Original_H`, and `G`.
-- The compatibility of the generated codewords with `Original_H`.
-- Direct syndrome-to-position correction for every possible single-bit error.
-- Correct extraction of information bits using `place_of_I`.
-- Error-free transmission through a BSC with `p=0`.
-- The Shannon-capacity threshold calculation.
-
-Run the tests independently with:
-
-```bash
-python -c "from huffman_hamming_bsc import test_project; test_project()"
-```
-
-A successful run ends with:
-
-```text
-All project tests passed.
-```
-
-## Main functions
-
-| Function | Purpose |
-|---|---|
-| `channel_capacity(p)` | Calculates BSC capacity. |
-| `code_rate(r)` | Calculates the Hamming code rate. |
-| `solve_for_p(r)` | Finds the Shannon-capacity threshold. |
-| `make_H(r)` | Creates `Original_H` and the column-permuted `H`. |
-| `make_G(H, row)` | Constructs `G`, reverses the column permutation, and returns `place_of_I`. |
-| `MakeText(...)` | Generates and Huffman-encodes the source message and forms information blocks. |
-| `channel(p, codeWords)` | Simulates transmission through the BSC. |
-| `correct_block(H, block)` | Calculates the syndrome and corrects a single-bit error using the original binary-column convention. |
-| `decode(...)` | Corrects received codewords and extracts the information bits. |
-| `VxM(V, M)` | Multiplies matrices over \(GF(2)\). |
-| `test_project()` | Runs the project verification tests. |
-
-## Limitations and possible extensions
-
-- The Huffman codewords are supplied directly; the program does not construct a Huffman tree dynamically.
-- The Hamming decoder corrects single-bit errors but can miscorrect multiple-bit errors.
-- The same generated message is transmitted for each tested crossover probability, as in the original experiment. Averaging results over multiple independently generated messages would make the measured error rates more statistically stable.
-- The plot measures bit errors in the recovered Huffman stream, not errors in the decoded source symbols.
-- The Shannon threshold is theoretical and should not be interpreted as a guaranteed performance boundary for this particular finite-length code.
