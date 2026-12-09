@@ -137,7 +137,7 @@ $$
 The vertical reference line marks the corresponding threshold:
 
 $$
-x^* = \frac{1-p^*}{p^*}
+x^* = \frac{1 - p_{\mathrm{threshold}}}{p_{\mathrm{threshold}}}
 $$
 
 This threshold is a theoretical capacity reference, not a guarantee that this particular finite-length Hamming code will achieve a low error rate at or below `p*`. Shannon's channel-coding theorem concerns suitable code families and sufficiently large block lengths; this simulation measures the performance of the specific Hamming code implemented here.
