@@ -36,43 +36,43 @@ The encoded bitstream is padded with zeroes when its length is not divisible by 
 
 For a binary Hamming code with `r` parity bits:
 
-\[
-n=2^r-1
-\]
+$$
+n = 2^r - 1
+$$
 
-\[
-k=2^r-r-1
-\]
+$$
+k = 2^r - r - 1
+$$
 
 Here, `n` is the codeword length and `k` is the number of information bits in each block. The code rate is:
 
-\[
-R=\frac{k}{n}=\frac{2^r-r-1}{2^r-1}
-\]
+$$
+R = \frac{k}{n} = \frac{2^r-r-1}{2^r-1}
+$$
 
 ## Parity-check matrix and the syndrome convention
 
 The project deliberately preserves the column convention used in the original implementation.
 
-The matrix `Original_H` has `r` rows and `n` columns. Its column at one-based position \(j\) is the binary representation of the integer \(j\), for:
+The matrix `Original_H` has `r` rows and `n` columns. Its column at one-based position `j` is the binary representation of the integer `j`, where:
 
-\[
-j=1,2,\ldots,2^r-1
-\]
+$$
+j = 1, 2, \ldots, 2^r - 1
+$$
 
-The first row represents the least significant binary digit, the second row the next digit, and so on. Thus, the syndrome bits are interpreted in the same order:
+The first row represents the least significant binary digit, the second row represents the next digit, and so on. Thus, the syndrome bits are interpreted in the same order:
 
-\[
-s=Original\_H\,y^T \pmod 2
-\]
+$$
+s = \text{Original\_H} \, y^T \pmod 2
+$$
 
-If the syndrome bits are \(s_0,s_1,\ldots,s_{r-1}\), the corresponding integer is:
+If the syndrome bits are \(s_0, s_1, \ldots, s_{r-1}\), the corresponding integer is:
 
-\[
-j=\sum_{i=0}^{r-1}s_i2^i
-\]
+$$
+j = \sum_{i=0}^{r-1} s_i 2^i
+$$
 
-For a single-bit error, this integer `j` directly identifies the one-based position of the error. The decoder corrects that bit by flipping position `j-1` in the Python list.
+For a single-bit error, this integer `j` directly identifies the one-based position of the error. The decoder corrects that bit by flipping position `j - 1` in the Python list.
 
 This direct syndrome-to-position interpretation is why the decoder uses `Original_H`, not the column-permuted matrix `H`.
 
@@ -80,15 +80,15 @@ This direct syndrome-to-position interpretation is why the decoder uses `Origina
 
 A second matrix, `H`, is created by copying `Original_H` and moving the columns corresponding to powers of two to the end. This gives:
 
-\[
-H=[A\mid I_r]
-\]
+$$
+H = [A \mid I_r]
+$$
 
 The systematic generator matrix in this rearranged coordinate order is:
 
-\[
-G_{\mathrm{systematic}}=[I_k\mid A^T]
-\]
+$$
+G_{\text{systematic}} = [I_k \mid A^T]
+$$
 
 However, the codewords must use the original coordinate order so that they remain compatible with `Original_H` and its direct syndrome convention.
 
@@ -96,9 +96,9 @@ For this reason, `make_G()` reverses the column swaps when constructing the fina
 
 The resulting matrices satisfy:
 
-\[
-G\,Original\_H^T=0
-\]
+$$
+G \, \text{Original\_H}^T = 0
+$$
 
 The matrix multiplication and all binary arithmetic are performed modulo 2 (over \(GF(2)\)).
 
