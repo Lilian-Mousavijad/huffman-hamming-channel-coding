@@ -157,7 +157,7 @@ The vertical axis uses a symmetric logarithmic scale so that both zero and nonze
 The dashed line marks the transformed value of the Shannon-capacity threshold:
 
 $$
-x^* = \frac{1-p^*}{p^*}
+x_{\mathrm{threshold}} = \frac{1-p_{\mathrm{threshold}}}{p_{\mathrm{threshold}}}
 $$
 
 It indicates the point at which the theoretical channel capacity equals the rate of the selected Hamming code.
@@ -231,7 +231,7 @@ This value represents the theoretical Shannon-capacity threshold for the selecte
 To display this threshold on the plot, the program transforms it using the same expression as the horizontal axis:
 
 $$
-x^* = \frac{1-p^*}{p^*}
+x_{\mathrm{threshold}} = \frac{1-p_{\mathrm{threshold}}}{p_{\mathrm{threshold}}}
 $$
 
 The resulting value determines the position of the vertical dashed reference line.
