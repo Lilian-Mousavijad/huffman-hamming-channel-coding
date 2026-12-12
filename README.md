@@ -104,68 +104,141 @@ After correction, the first `k` positions of each systematic codeword are extrac
 
 ## What Does the Experiment Aim to Show?
 
-The main objective of this experiment is to investigate how effectively a Hamming code protects transmitted information against errors in a Binary Symmetric Channel (BSC), and how its performance changes as the channel becomes increasingly noisy.
+This experiment investigates how well a Hamming code can protect transmitted information from errors in a Binary Symmetric Channel (BSC). It examines how the number of errors remaining after decoding changes as the channel becomes increasingly noisy.
 
-For a fixed Hamming code configuration, the code rate \(R=k/n\) remains constant. However, the channel capacity depends on the crossover probability \(p\), which determines the probability of a transmitted bit being flipped. By varying \(p\), the experiment examines how the residual bit error rate changes after syndrome-based error correction.
+In a BSC, each transmitted bit has a probability $p$ of being flipped. This probability is called the *crossover probability*. A higher value of $p$ means a noisier channel and, generally, a greater chance of transmission errors.
 
-To provide a theoretical reference for this evaluation, the program calculates the crossover probability \(p^*\) at which the BSC capacity equals the Hamming code rate:
+The Hamming code has a fixed code rate:
 
-\[
-C(p^*)=R
-\]
+$$
+R = \frac{k}{n}
+$$
 
-The value \(p^*\) is obtained numerically by solving this equation. It represents the Shannon-capacity threshold for the selected code rate and provides a reference point against which the simulated results can be examined.
+where $k$ is the number of information bits and $n$ is the total number of bits in a codeword. Since the code configuration does not change during the experiment, its rate remains constant while the channel conditions vary.
 
-The experiment therefore brings together two aspects of channel coding: the theoretical capacity of a communication channel and the practical error-correction performance of a specific Hamming code.
+The program also calculates a theoretical reference point: the crossover probability $p^*$ at which the channel capacity becomes equal to the code rate:
+
+$$
+C(p^*) = R
+$$
+
+This value is found numerically and provides a theoretical benchmark for examining the simulation results.
+
+By comparing the measured error rate across different channel conditions with this theoretical reference, the experiment illustrates the relationship between channel capacity and the practical error-correction performance of a specific Hamming code.
 
 ## Interpreting the Plot
 
-The plot illustrates the relationship between the channel's crossover probability and the residual information-bit error rate after Hamming decoding.
+The plot shows how the residual information-bit error rate changes with the channel conditions.
 
-The horizontal axis represents the transformed crossover probability:
+**Horizontal axis — Transformed crossover probability**
 
-\[
-x=\frac{1-p}{p}
-\]
+Instead of plotting the original crossover probability $p$, the program uses the following transformation:
 
-The vertical axis represents the proportion of information bits that remain incorrect after decoding:
+$$
+x = \frac{1-p}{p}
+$$
 
-\[
-P_{\mathrm{error}}=
-\frac{\text{Number of incorrect recovered information bits}}
-{\text{Total number of information bits}}
-\]
+This transformation is used for the horizontal axis, which is displayed on a logarithmic scale.
 
-The horizontal axis uses a logarithmic scale, while the vertical axis uses a symmetric logarithmic scale to accommodate zero error rates.
+**Vertical axis — Residual information-bit error rate**
 
-The vertical dashed line marks the transformed Shannon-capacity threshold:
-
-\[
-x^*=\frac{1-p^*}{p^*}
-\]
-
-This reference line indicates where the theoretical channel capacity equals the rate of the selected Hamming code.
-
-Because the horizontal axis uses \((1-p)/p\), its direction is the reverse of the original crossover probability:
-
-- **To the left of the reference line:** larger crossover probabilities correspond to noisier channel conditions. More transmission errors occur, and the decoder generally leaves a higher proportion of residual errors.
-- **To the right of the reference line:** smaller crossover probabilities correspond to more reliable channel conditions. Hamming decoding generally achieves a lower residual bit error rate.
-- **At the reference line:** the channel capacity equals the code rate, providing a theoretical benchmark for interpreting the experimental results.
-
-The resulting curve illustrates how the error-correction performance changes across different channel conditions. The transition in residual error rate reflects the ability and limitations of the selected Hamming code when dealing with increasing levels of transmission noise.
-
-Importantly, the Shannon-capacity threshold is a theoretical reference, not a guaranteed boundary at which this particular Hamming code suddenly stops working. The simulation evaluates a specific finite-length code, whereas Shannon's capacity theorem concerns the theoretical limits achievable by suitable coding schemes.
-## Error-rate calculation
-
-The program compares the recovered information bits with the original padded Huffman bitstream. The measured bit error rate is:
+The vertical axis shows the proportion of information bits that remain incorrect after Hamming decoding:
 
 $$
 P_{\mathrm{error}} =
 \frac{\text{Number of incorrect recovered information bits}}
-{\text{Number of original information bits}}
+{\text{Total number of original information bits}}
 $$
 
-This is the bit error rate after Hamming decoding. The current implementation does not Huffman-decode the recovered bitstream, so it does not calculate a source-symbol error rate.
+The vertical axis uses a symmetric logarithmic scale so that both zero and nonzero error rates can be displayed.
+
+**Vertical dashed line — Theoretical threshold**
+
+The dashed line marks the transformed value of the Shannon-capacity threshold:
+
+$$
+x^* = \frac{1-p^*}{p^*}
+$$
+
+It indicates the point at which the theoretical channel capacity equals the rate of the selected Hamming code.
+
+**How to read the results**
+
+Because the horizontal axis uses $(1-p)/p$, its direction is opposite to that of the original crossover probability:
+
+- **Left of the dashed line:** The crossover probability is higher, meaning the channel is noisier. More transmission errors are expected, and the decoder generally leaves a higher residual error rate.
+- **Right of the dashed line:** The crossover probability is lower, meaning the channel is more reliable. The decoder generally leaves fewer residual errors.
+- **At the dashed line:** The channel capacity equals the code rate. This is a theoretical reference point, not a guaranteed performance boundary for the implemented Hamming code.
+
+The curve therefore illustrates how the selected code performs under different levels of channel noise and how its practical error-correction performance relates to the theoretical capacity of the channel.
+
+Importantly, the Shannon-capacity threshold does not mean that this particular Hamming code suddenly stops correcting errors at that point. Shannon's theorem describes the theoretical limits achievable by suitable coding schemes, whereas this experiment measures the performance of one specific finite-length code.
+
+## Error-Rate Calculation
+
+To measure the performance of the Hamming decoder, the program compares the recovered information bits with the original padded Huffman bitstream.
+
+The residual bit error rate is calculated as:
+
+$$
+P_{\mathrm{error}} =
+\frac{\text{Number of incorrect recovered information bits}}
+{\text{Total number of original information bits}}
+$$
+
+This metric measures the proportion of information bits that remain incorrect after Hamming decoding.
+
+**Note:** The current implementation does not Huffman-decode the recovered bitstream. Therefore, it measures the residual bit error rate, not the error rate of the recovered source symbols.
+
+## Shannon-Capacity Threshold
+
+The channel capacity of a Binary Symmetric Channel is given by:
+
+$$
+C(p) = 1 - H_2(p)
+$$
+
+where $H_2(p)$ is the binary entropy function:
+
+$$
+H_2(p) =
+-p\log_2(p)
+-(1-p)\log_2(1-p)
+$$
+
+Substituting the entropy expression gives:
+
+$$
+C(p) =
+1 + p\log_2(p)
++ (1-p)\log_2(1-p)
+$$
+
+The program numerically finds the crossover probability $p^*$ for which the channel capacity equals the Hamming code rate:
+
+$$
+C(p^*) = R
+$$
+
+The calculation searches within the interval:
+
+$$
+0 < p^* < 0.5
+$$
+
+This value represents the theoretical Shannon-capacity threshold for the selected code rate.
+
+To display this threshold on the plot, the program transforms it using the same expression as the horizontal axis:
+
+$$
+x^* = \frac{1-p^*}{p^*}
+$$
+
+The resulting value determines the position of the vertical dashed reference line.
+
+It is important to distinguish this theoretical threshold from the actual performance of the implemented code. Shannon's channel-coding theorem concerns the limits achievable by suitable coding schemes, particularly as code block lengths become sufficiently large. The simulation, on the other hand, evaluates a specific Hamming code with a fixed configuration. Consequently, the threshold serves as a theoretical reference rather than a guarantee of the code's error-correction performance.
+
+For completeness, the BSC capacity is also equal to 1 at both $p=0$ and $p=1$. At $p=0$, no bits are flipped. At $p=1$, every bit is flipped deterministically, so the received bits can theoretically be recovered by reversing every bit.
 
 ## Requirements
 
